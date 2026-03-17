@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>坦克大战游戏</title>
+  <style>
+    body {
+      background-color: #222;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+    canvas {
+      background-color: #000;
+      display: block;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+  <h1>坦克大战游戏</h1>
+  <canvas id="gameCanvas" width="600" height="400"></canvas>
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Tank object
+    const tank = {
+      x: 50,
+      y: 150,
+      width: 20,
+      height: 40,
+      color: 'lime',
+      dx: 0,
+      dy: 0,
+      speed: 2,
+      shoot: false,
+      bullets: []
+    };
+
+    // Enemy tank object
+    const enemyTank = {
+      x: 500,
+      y: 150,
+      width: 20,
+      height: 40,
+      color: 'red',
+      dx: 0,
+      dy: 0,
+      speed: 2,
+      bullets: []
+    };
+
+    document.addEventListener('keydown', (e) => {
+      const key = e.key;
+      switch (key) {
+        case 'ArrowLeft': tank.dx = -tank.speed; break;
+        case 'ArrowRight': tank.dx = tank.speed; break;
+        case 'ArrowUp': tank.dy = -tank.speed; break;
+        case 'ArrowDown': tank.dy = tank.speed; break;
+        case ' ': 
+          // Shoot a bullet
+          tank.bullets.push({
+            x: tank.x + tank.width / 2,
+            y: tank.y,
+            width: 5,
+            height: 10,
+            color: 'yellow',
+            dx: 5,
+            dy: 0
+          });
+          break;
+      }
+    });
+
+    function updateBullets() {
+      tank.bullets.forEach((bullet, index) => {
+        bullet.x += bullet.dx;
+        if (bullet.x > canvas.width) {
+          tank.bullets.splice(index, 1);
+        }
+      });
+
+      if (tank.x < enemyTank.x + enemyTank.width &&
+          tank.x + tank.width > enemyTank.x &&
+          tank.y < enemyTank.y + enemyTank.height &&
+          tank.y + tank.height > enemyTank.y) {
+        alert('撞到敌方坦克！游戏结束！');
+        tank.dx = 0;
+        tank.dy = 0;
+        tank.bullets = [];
+        enemyTank.bullets = [];
+      }
+
+      if (Math.random() < 0.02) {
+        enemyTank.bullets.push({
+          x: enemyTank.x + enemyTank.width / 2,
+          y: enemyTank.y,
+          width: 5,
+          height: 10,
+          color: 'blue',
+          dx: -5,
+          dy: 0
+        });
+      }
+
+      enemyTank.bullets.forEach((bullet, index) => {
+        bullet.x += bullet.dx;
+        if (bullet.x < 0) {
+          enemyTank.bullets.splice(index, 1);
+        }
+        if (bullet.x < tank.x + tank.width &&
+            bullet.x + bullet.width > tank.x &&
+            bullet.y < tank.y + tank.height &&
+            bullet.y + bullet.height > tank.y) {
+          alert('被敌方击中！游戏结束！');
+          tank.dx = 0;
+          tank.dy = 0;
+          tank.bullets = [];
+          enemyTank.bullets = [];
+        }
+      });
+    }
+
+    function drawGame() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw player tank
+      ctx.fillStyle = tank.color;
+      ctx.fillRect(tank.x, tank.y, tank.width, tank.height);
+
+      // Draw bullets
+      tank.bullets.forEach(bullet => {
+        ctx.fillStyle = bullet.color;
+        ctx.fillRect(bullet.x, bullet.y, bullet.width, bullet.height);
+      });
+
+      // Draw enemy tank
+      ctx.fillStyle = enemyTank.color;
+      ctx.fillRect(enemyTank.x, enemyTank.y, enemyTank.width, enemyTank.height);
+
+      enemyTank.bullets.forEach(bullet => {
+        ctx.fillStyle = bullet.color;
+        ctx.fillRect(bullet.x, bullet.y, bullet.width, bullet.height);
+      });
+    }
+
+    function gameLoop() {
+      tank.x += tank.dx;
+      tank.y += tank.dy;
+      updateBullets();
+      drawGame();
+      requestAnimationFrame(gameLoop);
+    }
+
+    gameLoop();
+  </script>
+</body>
+</html>
